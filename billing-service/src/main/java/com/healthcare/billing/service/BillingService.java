@@ -53,13 +53,18 @@ public class BillingService {
 
 	@CircuitBreaker(name = "patient-service", fallbackMethod = "createBillFallback")
 	public Bill createBill(Bill bill) {
-		// This will throw exception if patient-service is down
-		// Circuit breaker RECORDS this as a failure
-		PatientResponse patient = patientClient.getPatientById(bill.getPatientId());
-		log.info("PatientResponse>>>>>>" + patient);
-		bill.setPatientName(patient.getName());
-		bill.setStatus("UNPAID");
-		return billRepository.save(bill);
+	    System.out.println("BEFORE Feign call: " + Thread.currentThread());
+	    
+	    // This will throw exception if patient-service is down
+	    // Circuit breaker RECORDS this as a failure
+	    PatientResponse patient = patientClient.getPatientById(bill.getPatientId());
+	    
+	    System.out.println("AFTER Feign call: " + Thread.currentThread());
+	    
+	    log.info("PatientResponse>>>>>>" + patient);
+	    bill.setPatientName(patient.getName());
+	    bill.setStatus("UNPAID");
+	    return billRepository.save(bill);
 	}
 
 	// Called only after circuit breaker records the failure
