@@ -3,6 +3,7 @@ package com.healthcare.billing.service;
 import com.healthcare.billing.client.PatientClient;
 import com.healthcare.billing.dto.PatientResponse;
 import com.healthcare.billing.entity.Bill;
+import com.healthcare.billing.exception.BillNotFoundException;
 import com.healthcare.billing.repository.BillRepository;
 
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
@@ -92,7 +93,7 @@ public class BillingService {
 
 	// Mark bill as paid
 	public Bill payBill(Long id) {
-		Bill bill = billRepository.findById(id).orElseThrow(() -> new RuntimeException("Bill not found"));
+		Bill bill = billRepository.findById(id).orElseThrow(() -> new BillNotFoundException("Bill not found with id: " + id));
 		bill.setStatus("PAID");
 		return billRepository.save(bill);
 	}
@@ -105,7 +106,7 @@ public class BillingService {
 	// Update bill
 	public Bill updateBill(Long id, Bill updatedBill) {
 		Bill existingBill = billRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Bill not found with id: " + id));
+			    .orElseThrow(() -> new BillNotFoundException("Bill not found with id: " + id));
 
 		existingBill.setTreatment(updatedBill.getTreatment());
 		existingBill.setAmount(updatedBill.getAmount());
